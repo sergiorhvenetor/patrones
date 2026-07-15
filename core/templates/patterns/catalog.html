@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Catálogo de Patrones - Hilos & Patrones{% endblock %}
+
+{% block content %}
+<!-- HERO BANNER -->
+<div class="bg-gradient-to-r from-primary-800 via-primary-700 to-rose-600 text-white py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Cose la ropa de tus sueños</h1>
+            <p class="mt-4 text-lg text-primary-100 max-w-xl">
+                Descubre nuestra colección de patrones de costura digitales con instrucciones detalladas paso a paso, ideales para todos los niveles.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="lg:grid lg:grid-cols-4 lg:gap-8">
+
+        <!-- SIDEBAR FILTERS (Desktop) -->
+        <aside class="hidden lg:block space-y-6">
+            <!-- Categorías -->
+            <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4">Categorías</h3>
+                <div class="space-y-2">
+                    <a href="?{% if request.GET.difficulty %}difficulty={{ request.GET.difficulty }}{% endif %}"
+                       class="flex items-center justify-between text-sm {% if not selected_category %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        <span>Todos los patrones</span>
+                    </a>
+                    {% for cat in categories %}
+                    <a href="?category={{ cat.slug }}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}"
+                       class="flex items-center justify-between text-sm {% if selected_category == cat.slug %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        <span>{{ cat.name }}</span>
+                        <span class="bg-slate-50 text-slate-400 text-xs px-2 py-0.5 rounded-full">{{ cat.patterns.count }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Dificultad -->
+            <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4">Dificultad</h3>
+                <div class="space-y-2">
+                    <a href="?{% if request.GET.category %}category={{ request.GET.category }}{% endif %}"
+                       class="block text-sm {% if not request.GET.difficulty %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        Cualquier dificultad
+                    </a>
+                    <a href="?difficulty=PRINCIPIANTE{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                       class="flex items-center text-sm {% if request.GET.difficulty == 'PRINCIPIANTE' %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        <span class="w-2.5 h-2.5 bg-green-500 rounded-full mr-2"></span> Principiante
+                    </a>
+                    <a href="?difficulty=INTERMEDIO{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                       class="flex items-center text-sm {% if request.GET.difficulty == 'INTERMEDIO' %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        <span class="w-2.5 h-2.5 bg-blue-500 rounded-full mr-2"></span> Intermedio
+                    </a>
+                    <a href="?difficulty=AVANZADO{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                       class="flex items-center text-sm {% if request.GET.difficulty == 'AVANZADO' %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        <span class="w-2.5 h-2.5 bg-amber-500 rounded-full mr-2"></span> Avanzado
+                    </a>
+                    <a href="?difficulty=EXPERTO{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+                       class="flex items-center text-sm {% if request.GET.difficulty == 'EXPERTO' %}text-primary-600 font-semibold{% else %}text-slate-600 hover:text-primary-500{% endif %}">
+                        <span class="w-2.5 h-2.5 bg-red-500 rounded-full mr-2"></span> Experto
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CATALOG AREA -->
+        <section class="lg:col-span-3">
+
+            <!-- Mobile Filters Dropdowns -->
+            <div class="lg:hidden bg-white border border-slate-100 p-4 rounded-xl mb-6 shadow-sm flex flex-wrap gap-4 items-center justify-between">
+                <span class="text-sm font-semibold text-slate-700">Filtros:</span>
+                <div class="flex gap-2">
+                    <select onchange="location = this.value;" class="bg-slate-50 border border-slate-200 rounded-md p-1.5 text-xs text-slate-700 outline-none">
+                        <option value="?{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}">Todas las categorías</option>
+                        {% for cat in categories %}
+                        <option value="?category={{ cat.slug }}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select onchange="location = this.value;" class="bg-slate-50 border border-slate-200 rounded-md p-1.5 text-xs text-slate-700 outline-none">
+                        <option value="?{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">Cualquier dificultad</option>
+                        <option value="?difficulty=PRINCIPIANTE{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" {% if request.GET.difficulty == 'PRINCIPIANTE' %}selected{% endif %}>Principiante</option>
+                        <option value="?difficulty=INTERMEDIO{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" {% if request.GET.difficulty == 'INTERMEDIO' %}selected{% endif %}>Intermedio</option>
+                        <option value="?difficulty=AVANZADO{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" {% if request.GET.difficulty == 'AVANZADO' %}selected{% endif %}>Avanzado</option>
+                        <option value="?difficulty=EXPERTO{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" {% if request.GET.difficulty == 'EXPERTO' %}selected{% endif %}>Experto</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Catalog Header with summary -->
+            <div class="flex justify-between items-center mb-6">
+                <p class="text-sm text-slate-500">
+                    Mostrando <span class="font-semibold text-slate-900">{{ patterns.count }}</span> patrón(es)
+                </p>
+                {% if selected_category or request.GET.difficulty %}
+                <a href="?" class="text-xs text-primary-600 hover:text-primary-700 font-semibold flex items-center">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Limpiar filtros
+                </a>
+                {% endif %}
+            </div>
+
+            {% if not patterns %}
+            <!-- empty state -->
+            <div class="bg-white text-center py-16 px-4 rounded-xl border border-slate-100 shadow-sm">
+                <span class="bg-slate-50 text-slate-400 p-4 rounded-full inline-flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-shirt text-2xl"></i>
+                </span>
+                <h3 class="text-lg font-bold text-slate-900">No encontramos patrones</h3>
+                <p class="text-sm text-slate-500 mt-2">Intenta limpiando los filtros seleccionados para ver más opciones.</p>
+                <a href="?" class="mt-6 inline-flex bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition shadow-sm">
+                    Ver todos los patrones
+                </a>
+            </div>
+            {% else %}
+            <!-- patterns grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                {% for pattern in patterns %}
+                <article class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition duration-200">
+                    <!-- Image with badges -->
+                    <div class="relative bg-slate-100 pt-[125%] overflow-hidden">
+                        {% if pattern.cover_image %}
+                        <img src="{{ pattern.cover_image.url }}" alt="{{ pattern.title }}" class="absolute inset-0 w-full h-full object-cover hover:scale-105 transition duration-300">
+                        {% else %}
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-300">
+                            <i class="fa-solid fa-scissors text-4xl mb-2"></i>
+                            <span class="text-xs">Sin imagen de portada</span>
+                        </div>
+                        {% endif %}
+                        <!-- Badges -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1">
+                            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md shadow-sm text-white
+                                {% if pattern.difficulty == 'PRINCIPIANTE' %}bg-green-500
+                                {% elif pattern.difficulty == 'INTERMEDIO' %}bg-blue-500
+                                {% elif pattern.difficulty == 'AVANZADO' %}bg-amber-500
+                                {% else %}bg-red-500{% endif %}">
+                                {{ pattern.get_difficulty_display }}
+                            </span>
+                            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md shadow-sm bg-slate-900/80 text-white">
+                                {{ pattern.get_garment_type_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="p-5 flex-grow flex flex-col">
+                        <span class="text-xs text-primary-600 font-semibold uppercase tracking-wider mb-1">
+                            {{ pattern.category.name|default:"General" }}
+                        </span>
+                        <h2 class="text-base font-bold text-slate-900 mb-2 line-clamp-1">
+                            <a href="{% url 'patterns:detail' pattern.slug %}" class="hover:text-primary-600 transition">
+                                {{ pattern.title }}
+                            </a>
+                        </h2>
+                        <p class="text-slate-500 text-xs line-clamp-2 leading-relaxed mb-4 flex-grow">
+                            {{ pattern.description }}
+                        </p>
+
+                        <!-- Price and button -->
+                        <div class="pt-4 border-t border-slate-50 flex items-center justify-between">
+                            {% with pattern.default_variant|first as def_variant %}
+                            <div class="text-slate-900">
+                                {% if def_variant %}
+                                <span class="text-lg font-black text-slate-900">${{ def_variant.price }}</span>
+                                {% else %}
+                                <span class="text-xs text-slate-400 font-medium">No disponible</span>
+                                {% endif %}
+                            </div>
+                            {% endwith %}
+
+                            <a href="{% url 'patterns:detail' pattern.slug %}" class="bg-primary-50 hover:bg-primary-100 text-primary-700 font-semibold px-3.5 py-2 rounded-lg text-xs transition">
+                                Ver Patrón <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- PAGINATION -->
+            {% if is_paginated %}
+            <div class="mt-12 flex justify-center">
+                <nav class="flex items-center space-x-1" aria-label="Paginación">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}" class="px-3 py-2 rounded-md bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition text-sm">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <span class="px-4 py-2 rounded-md bg-primary-600 text-white font-semibold text-sm">{{ num }}</span>
+                    {% else %}
+                    <a href="?page={{ num }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}" class="px-4 py-2 rounded-md bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition text-sm">{{ num }}</a>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.difficulty %}&difficulty={{ request.GET.difficulty }}{% endif %}" class="px-3 py-2 rounded-md bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition text-sm">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+            {% endif %}
+
+        </section>
+    </div>
+</div>
+{% endblock %}
