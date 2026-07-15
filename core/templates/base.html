@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hilos & Patrones - Tienda de Patrones de Costura{% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- AlpineJS for interactive elements like navbar dropdowns and mobile menu -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#fdf4f5',
+                            100: '#faeaec',
+                            200: '#f5d9db',
+                            300: '#ebaebd',
+                            400: '#df8999',
+                            500: '#cf5e73',
+                            600: '#bb435b',
+                            700: '#9d3247',
+                            800: '#822c3e',
+                            900: '#6d2837',
+                            950: '#3c111a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex flex-col h-full text-slate-800">
+
+    <!-- NAVIGATION BAR -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-50 shadow-sm" x-data="{ mobileMenuOpen: false }">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Logo / Brand -->
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <a href="{% url 'patterns:catalog' %}" class="flex items-center space-x-2">
+                            <span class="bg-primary-600 text-white p-2 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-scissors text-lg"></i>
+                            </span>
+                            <span class="text-xl font-bold bg-gradient-to-r from-primary-700 to-rose-500 bg-clip-text text-transparent">
+                                Hilos & Patrones
+                            </span>
+                        </a>
+                    </div>
+                    <!-- Desktop Nav Links -->
+                    <div class="hidden sm:ml-8 sm:flex sm:space-x-8">
+                        <a href="{% url 'patterns:catalog' %}"
+                           class="inline-flex items-center px-1 pt-1 border-b-2 {% if request.resolver_match.view_name == 'patterns:catalog' %}border-primary-500 text-slate-900 font-semibold{% else %}border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700{% endif %} text-sm transition-colors duration-200">
+                            <i class="fa-solid fa-store mr-2"></i>Catálogo de Patrones
+                        </a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'patterns:user_library' %}"
+                           class="inline-flex items-center px-1 pt-1 border-b-2 {% if request.resolver_match.view_name == 'patterns:user_library' %}border-primary-500 text-slate-900 font-semibold{% else %}border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700{% endif %} text-sm transition-colors duration-200">
+                            <i class="fa-solid fa-bookmark mr-2"></i>Mi Armario Digital
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Right Side Info -->
+                <div class="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="flex items-center space-x-3 text-sm text-slate-700">
+                            <span class="font-medium">
+                                <i class="fa-regular fa-user mr-1 text-primary-500"></i> Hola, <span class="text-slate-900">{{ user.username }}</span>
+                            </span>
+                            {% if user.is_staff %}
+                                <a href="{% url 'admin:index' %}" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-md text-xs font-semibold transition">
+                                    <i class="fa-solid fa-user-tie mr-1"></i> Admin
+                                </a>
+                            {% endif %}
+                            <form action="{% url 'logout' %}" method="post" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="border border-slate-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 text-slate-600 px-3 py-1.5 rounded-md text-xs font-semibold transition">
+                                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Cerrar Sesión
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="flex items-center space-x-2">
+                            <a href="{% url 'login' %}" class="text-slate-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition">
+                                <i class="fa-solid fa-right-to-bracket mr-1"></i> Iniciar Sesión
+                            </a>
+                            <a href="{% url 'signup' %}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition shadow-sm">
+                                <i class="fa-solid fa-user-plus mr-1"></i> Registrarse
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="flex items-center sm:hidden">
+                    <button type="button"
+                            @click="mobileMenuOpen = !mobileMenuOpen"
+                            class="inline-flex items-center justify-center p-2 rounded-md text-slate-400 hover:text-slate-500 hover:bg-slate-100 focus:outline-none"
+                            aria-controls="mobile-menu"
+                            aria-expanded="false">
+                        <span class="sr-only">Abrir menú principal</span>
+                        <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark text-xl' : 'fa-bars text-xl'"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div class="sm:hidden" id="mobile-menu" x-show="mobileMenuOpen" x-cloak x-transition>
+            <div class="pt-2 pb-3 space-y-1 px-4">
+                <a href="{% url 'patterns:catalog' %}"
+                   class="block pl-3 pr-4 py-2 border-l-4 {% if request.resolver_match.view_name == 'patterns:catalog' %}border-primary-500 bg-primary-50 text-primary-700 font-medium{% else %}border-transparent text-slate-500 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700{% endif %} text-base">
+                    <i class="fa-solid fa-store mr-2 w-5"></i>Catálogo
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'patterns:user_library' %}"
+                   class="block pl-3 pr-4 py-2 border-l-4 {% if request.resolver_match.view_name == 'patterns:user_library' %}border-primary-500 bg-primary-50 text-primary-700 font-medium{% else %}border-transparent text-slate-500 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700{% endif %} text-base">
+                    <i class="fa-solid fa-bookmark mr-2 w-5"></i>Mi Armario
+                </a>
+                {% endif %}
+            </div>
+            <div class="pt-4 pb-4 border-t border-slate-100 px-4 bg-slate-50">
+                {% if user.is_authenticated %}
+                    <div class="flex items-center px-3 mb-3">
+                        <div>
+                            <div class="text-base font-medium text-slate-800">{{ user.username }}</div>
+                            <div class="text-sm font-medium text-slate-500">{{ user.email }}</div>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        {% if user.is_staff %}
+                            <a href="{% url 'admin:index' %}" target="_blank" class="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100">
+                                <i class="fa-solid fa-user-tie mr-2 w-5"></i>Admin
+                            </a>
+                        {% endif %}
+                        <form action="{% url 'logout' %}" method="post" class="block w-full">
+                            {% csrf_token %}
+                            <button type="submit" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50">
+                                <i class="fa-solid fa-right-from-bracket mr-2 w-5"></i>Cerrar Sesión
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="space-y-2 px-3">
+                        <a href="{% url 'login' %}" class="block text-center w-full bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-md text-base font-medium hover:bg-slate-50">
+                            Iniciar Sesión
+                        </a>
+                        <a href="{% url 'signup' %}" class="block text-center w-full bg-primary-600 text-white px-4 py-2 rounded-md text-base font-medium hover:bg-primary-700">
+                            Registrarse
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTIFICATION SYSTEM / MESSAGES -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <div class="space-y-2">
+            {% for message in messages %}
+            <div x-data="{ show: true }"
+                 x-show="show"
+                 x-transition
+                 class="flex items-center justify-between p-4 rounded-lg shadow-sm border {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-800{% elif message.tags == 'error' %}bg-rose-50 border-rose-100 text-rose-800{% elif message.tags == 'warning' %}bg-amber-50 border-amber-100 text-amber-800{% else %}bg-blue-50 border-blue-100 text-blue-800{% endif %}">
+                <div class="flex items-center">
+                    <span class="mr-3">
+                        {% if message.tags == 'success' %}
+                            <i class="fa-regular fa-circle-check text-xl"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fa-regular fa-circle-xmark text-xl"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        {% else %}
+                            <i class="fa-regular fa-circle-question text-xl"></i>
+                        {% endif %}
+                    </span>
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+                <button type="button" @click="show = false" class="text-current opacity-60 hover:opacity-100 transition focus:outline-none">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-12 mt-auto border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-white text-lg font-semibold mb-4 flex items-center">
+                        <span class="bg-primary-600 text-white p-1.5 rounded mr-2 flex items-center justify-center">
+                            <i class="fa-solid fa-scissors text-xs"></i>
+                        </span>
+                        Hilos & Patrones
+                    </h3>
+                    <p class="text-sm leading-relaxed text-slate-400">
+                        La mejor tienda de patrones de costura digitales (PDF). Descarga inmediata, instrucciones paso a paso detalladas y soporte de costura.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-semibold tracking-wider uppercase mb-4">Información</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="{% url 'patterns:catalog' %}" class="hover:text-white transition">Catálogo de Patrones</a></li>
+                        <li><a href="#" class="hover:text-white transition">Preguntas Frecuentes</a></li>
+                        <li><a href="#" class="hover:text-white transition">Guía de Impresión PDF</a></li>
+                        <li><a href="#" class="hover:text-white transition">Tabla de Medidas</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-semibold tracking-wider uppercase mb-4">Contacto & Comunidad</h4>
+                    <p class="text-sm mb-4 text-slate-400">¡Comparte tus creaciones en redes sociales usando el hashtag <span class="text-primary-400 font-semibold">#HilosYPatrones</span>!</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white transition text-xl"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition text-xl"><i class="fa-brands fa-pinterest"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition text-xl"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition text-xl"><i class="fa-brands fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-8 text-center text-xs">
+                <p>&copy; {% now "Y" %} Hilos & Patrones. Todos los derechos reservados. Hecho con <i class="fa-solid fa-heart text-red-500"></i> para la comunidad de costura.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

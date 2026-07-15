@@ -116,3 +116,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Media Files (User-uploaded files, Pattern covers, tech drawings, size charts, etc.)
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Redirecciones de Autenticación
+LOGIN_REDIRECT_URL = 'patterns:catalog'
+LOGOUT_REDIRECT_URL = 'patterns:catalog'

@@ -1,0 +1,365 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ pattern.title }} - Hilos & Patrones{% endblock %}
+
+{% block content %}
+<!-- BREADCRUMBS -->
+<div class="bg-white border-b border-slate-100 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex items-center space-x-2">
+        <a href="{% url 'patterns:catalog' %}" class="hover:text-primary-600 transition">Catálogo</a>
+        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+        <a href="{% url 'patterns:catalog' %}?category={{ pattern.category.slug }}" class="hover:text-primary-600 transition">{{ pattern.category.name|default:"General" }}</a>
+        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+        <span class="text-slate-800 font-medium truncate">{{ pattern.title }}</span>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-start">
+
+        <!-- LEFT COLUMN: IMAGES & DIAGRAMS -->
+        <div class="space-y-6" x-data="{ activeTab: 'cover' }">
+            <!-- Large Display Image -->
+            <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm aspect-[4/5] relative">
+                <div x-show="activeTab === 'cover'" class="w-full h-full">
+                    {% if pattern.cover_image %}
+                    <img src="{{ pattern.cover_image.url }}" alt="{{ pattern.title }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-slate-50">
+                        <i class="fa-solid fa-scissors text-5xl mb-2"></i>
+                        <span class="text-sm">Sin imagen de portada</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div x-show="activeTab === 'tech'" class="w-full h-full" x-cloak>
+                    {% if pattern.technical_drawing %}
+                    <img src="{{ pattern.technical_drawing.url }}" alt="Dibujo Técnico - {{ pattern.title }}" class="w-full h-full object-contain p-4 bg-slate-50">
+                    {% else %}
+                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-slate-50">
+                        <i class="fa-solid fa-pen-ruler text-5xl mb-2"></i>
+                        <span class="text-sm">No hay dibujo técnico disponible</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div x-show="activeTab === 'size'" class="w-full h-full" x-cloak>
+                    {% if pattern.size_chart_image %}
+                    <img src="{{ pattern.size_chart_image.url }}" alt="Tabla de Tallas - {{ pattern.title }}" class="w-full h-full object-contain p-4 bg-slate-50">
+                    {% else %}
+                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-slate-50">
+                        <i class="fa-solid fa-table-cells text-5xl mb-2"></i>
+                        <span class="text-sm">No hay tabla de tallas disponible</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Thumbnail Tabs Selector -->
+            <div class="grid grid-cols-3 gap-3">
+                <button @click="activeTab = 'cover'"
+                        :class="activeTab === 'cover' ? 'border-primary-500 ring-2 ring-primary-100' : 'border-slate-200'"
+                        class="bg-white border rounded-lg p-2 flex flex-col items-center justify-center text-center transition">
+                    <span class="text-slate-400 text-xs mb-1 block"><i class="fa-regular fa-image"></i></span>
+                    <span class="text-[10px] font-bold text-slate-700 uppercase tracking-wider block">Portada</span>
+                </button>
+
+                <button @click="activeTab = 'tech'"
+                        :class="activeTab === 'tech' ? 'border-primary-500 ring-2 ring-primary-100' : 'border-slate-200'"
+                        class="bg-white border rounded-lg p-2 flex flex-col items-center justify-center text-center transition">
+                    <span class="text-slate-400 text-xs mb-1 block"><i class="fa-solid fa-pen-ruler"></i></span>
+                    <span class="text-[10px] font-bold text-slate-700 uppercase tracking-wider block">Esquema</span>
+                </button>
+
+                <button @click="activeTab = 'size'"
+                        :class="activeTab === 'size' ? 'border-primary-500 ring-2 ring-primary-100' : 'border-slate-200'"
+                        class="bg-white border rounded-lg p-2 flex flex-col items-center justify-center text-center transition">
+                    <span class="text-slate-400 text-xs mb-1 block"><i class="fa-solid fa-table-cells"></i></span>
+                    <span class="text-[10px] font-bold text-slate-700 uppercase tracking-wider block">Tallas</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SPECIFICATIONS & VARIANTS -->
+        <div class="mt-8 lg:mt-0 space-y-8">
+            <div>
+                <!-- Category and Title -->
+                <span class="bg-primary-50 text-primary-700 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
+                    {{ pattern.category.name|default:"General" }}
+                </span>
+                <h1 class="text-3xl font-black text-slate-900 mt-3 leading-tight">{{ pattern.title }}</h1>
+
+                <!-- Ratings Overview -->
+                <div class="flex items-center space-x-4 mt-4">
+                    <div class="flex items-center text-amber-400">
+                        {% for i in "12345" %}
+                        <span class="text-sm">
+                            {% if average_rating >= forloop.counter %}
+                            <i class="fa-solid fa-star"></i>
+                            {% else %}
+                            <i class="fa-regular fa-star"></i>
+                            {% endif %}
+                        </span>
+                        {% endfor %}
+                        <span class="text-slate-900 font-bold ml-2 text-sm">{{ average_rating|stringformat:".1f" }}</span>
+                    </div>
+                    <span class="text-slate-300">|</span>
+                    <a href="#reviews-section" class="text-xs text-slate-500 hover:text-primary-600 font-medium transition flex items-center">
+                        <i class="fa-regular fa-comments mr-1.5 text-slate-400 text-sm"></i> {{ review_count }} opiniones de costureras
+                    </a>
+                </div>
+            </div>
+
+            <!-- Spec Badges Grid -->
+            <div class="grid grid-cols-3 gap-4 border-y border-slate-100 py-4">
+                <div class="text-center">
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider mb-1">Dificultad</span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold
+                        {% if pattern.difficulty == 'PRINCIPIANTE' %}bg-green-50 text-green-700
+                        {% elif pattern.difficulty == 'INTERMEDIO' %}bg-blue-50 text-blue-700
+                        {% elif pattern.difficulty == 'AVANZADO' %}bg-amber-50 text-amber-700
+                        {% else %}bg-red-50 text-red-700{% endif %}">
+                        {{ pattern.get_difficulty_display }}
+                    </span>
+                </div>
+                <div class="text-center border-x border-slate-100">
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider mb-1">Tipo Prenda</span>
+                    <span class="text-slate-900 font-bold text-xs uppercase">{{ pattern.get_garment_type_display }}</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider mb-1">Confección</span>
+                    <span class="text-slate-900 font-bold text-xs">
+                        {% if pattern.sewing_time_hours %}
+                        <i class="fa-regular fa-clock mr-1 text-slate-400"></i>{{ pattern.sewing_time_hours }}h est.
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="prose prose-sm text-slate-600 leading-relaxed">
+                <p>{{ pattern.description }}</p>
+            </div>
+
+            <!-- Materials & Fabrics Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2 flex items-center">
+                        <i class="fa-solid fa-scroll mr-2 text-primary-500"></i> Telas Recomendadas
+                    </h3>
+                    <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
+                        {{ pattern.recommended_fabrics }}
+                    </p>
+                </div>
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2 flex items-center">
+                        <i class="fa-solid fa-toolbox mr-2 text-primary-500"></i> Materiales / Nociones
+                    </h3>
+                    <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
+                        {{ pattern.notions }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sizing Options / Variant Picker -->
+            <div class="bg-white border border-slate-100 rounded-xl p-6 shadow-sm" x-data="{ selectedPrice: '{{ pattern.variants.first.price|default:0.00 }}', selectedSku: '{{ pattern.variants.first.sku|default:'' }}' }">
+                <h3 class="text-sm font-semibold text-slate-900 mb-4 flex items-center">
+                    <i class="fa-solid fa-tags mr-2 text-primary-500"></i> Opciones de compra y rango de tallas
+                </h3>
+
+                <div class="space-y-3 mb-6">
+                    {% for variant in pattern.variants.all %}
+                    <label class="relative flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition border-slate-200"
+                           @click="selectedPrice = '{{ variant.price }}'; selectedSku = '{{ variant.sku }}'">
+                        <input type="radio" name="variant_radio" class="text-primary-600 focus:ring-primary-500 mr-3" {% if forloop.first %}checked{% endif %}>
+                        <div class="flex-grow flex justify-between items-center text-sm">
+                            <div>
+                                <span class="font-semibold text-slate-900 block">{{ variant.name }}</span>
+                                <span class="text-xs text-slate-400">SKU: {{ variant.sku }}</span>
+                            </div>
+                            <span class="text-lg font-black text-slate-900">${{ variant.price }}</span>
+                        </div>
+                    </label>
+                    {% empty %}
+                    <p class="text-xs text-slate-400 italic">No hay variantes registradas para este patrón.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Purchase Buttons -->
+                {% if pattern.variants.all %}
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-slate-900 mb-2">
+                        <span class="text-sm font-medium">Total estimado:</span>
+                        <span class="text-2xl font-black text-primary-600">$<span x-text="selectedPrice"></span></span>
+                    </div>
+                    <button type="button" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Comprar ahora (Descarga digital)</span>
+                    </button>
+                    <p class="text-[10px] text-slate-400 text-center flex items-center justify-center">
+                        <i class="fa-solid fa-circle-info mr-1.5"></i> Recibirás un enlace seguro para descargar los archivos PDF inmediatamente en tu correo.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- COMMUNITY REVIEWS SECTION -->
+    <section id="reviews-section" class="mt-16 border-t border-slate-200 pt-12">
+        <h2 class="text-2xl font-bold text-slate-900 mb-8 flex items-center">
+            <i class="fa-solid fa-face-smile mr-3 text-primary-500"></i> Proyectos de la Comunidad y Reseñas
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+            <!-- LEFT COLUMN: RATING BREAKDOWN AND WRITE REVIEW -->
+            <div class="lg:col-span-1 space-y-8">
+                <!-- Breakdown card -->
+                <div class="bg-white border border-slate-100 p-6 rounded-xl shadow-sm text-center">
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Promedio de Costureras</h3>
+                    <div class="text-5xl font-black text-slate-900 my-4">{{ average_rating|stringformat:".1f" }}</div>
+
+                    <div class="flex justify-center items-center text-amber-400 text-base mb-2">
+                        {% for i in "12345" %}
+                        <span>
+                            {% if average_rating >= forloop.counter %}
+                            <i class="fa-solid fa-star"></i>
+                            {% else %}
+                            <i class="fa-regular fa-star"></i>
+                            {% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    <p class="text-xs text-slate-500">Basado en {{ review_count }} opinión(es)</p>
+                </div>
+
+                <!-- Write a review form -->
+                <div class="bg-slate-50 border border-slate-100 p-6 rounded-xl">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center">
+                        <i class="fa-regular fa-pen-to-square mr-2 text-primary-500"></i> Dejar una Reseña
+                    </h3>
+
+                    {% if user.is_authenticated %}
+                    <form action="{% url 'patterns:add_review' pattern.slug %}" method="post" enctype="multipart/form-data" class="space-y-4">
+                        {% csrf_token %}
+                        <!-- Rating -->
+                        <div>
+                            <label for="rating" class="block text-xs font-bold text-slate-700 uppercase mb-1">Calificación (1-5)</label>
+                            <select id="rating" name="rating" required class="w-full bg-white border border-slate-200 p-2.5 rounded-lg text-sm text-slate-700 outline-none focus:ring-1 focus:ring-primary-500">
+                                <option value="5">⭐⭐⭐⭐⭐ (Excelente)</option>
+                                <option value="4">⭐⭐⭐⭐ (Muy Bueno)</option>
+                                <option value="3">⭐⭐⭐ (Bueno)</option>
+                                <option value="2">⭐⭐ (Regular)</option>
+                                <option value="1">⭐ (Malo)</option>
+                            </select>
+                        </div>
+
+                        <!-- Size Made -->
+                        <div>
+                            <label for="size_made" class="block text-xs font-bold text-slate-700 uppercase mb-1">Talla confeccionada</label>
+                            <input type="text" id="size_made" name="size_made" placeholder="Ej: Talla 40 con ajustes de pecho"
+                                   class="w-full bg-white border border-slate-200 p-2.5 rounded-lg text-sm text-slate-700 outline-none focus:ring-1 focus:ring-primary-500">
+                        </div>
+
+                        <!-- Comment -->
+                        <div>
+                            <label for="comment" class="block text-xs font-bold text-slate-700 uppercase mb-1">Comentario</label>
+                            <textarea id="comment" name="comment" required rows="4" placeholder="Cuéntale a otras costureras sobre las instrucciones, el ajuste, qué telas usaste, etc."
+                                      class="w-full bg-white border border-slate-200 p-2.5 rounded-lg text-sm text-slate-700 outline-none focus:ring-1 focus:ring-primary-500"></textarea>
+                        </div>
+
+                        <!-- Upload Photo -->
+                        <div>
+                            <label for="made_garment_photo" class="block text-xs font-bold text-slate-700 uppercase mb-1">Sube una foto de tu prenda terminada</label>
+                            <input type="file" id="made_garment_photo" name="made_garment_photo" accept="image/*"
+                                   class="w-full bg-white border border-slate-200 p-2 text-xs text-slate-700 outline-none file:mr-3 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100">
+                        </div>
+
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-lg text-xs transition uppercase tracking-wider">
+                            Publicar Reseña
+                        </button>
+                        <p class="text-[9px] text-slate-400 text-center leading-normal">
+                            Nota: Debes haber comprado este patrón bajo tu cuenta registrada para poder dejar una reseña válida.
+                        </p>
+                    </form>
+                    {% else %}
+                    <div class="text-center py-6">
+                        <p class="text-xs text-slate-500 mb-4">Debes iniciar sesión para publicar una opinión sobre este patrón.</p>
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="inline-block bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                            Iniciar Sesión
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: COMMUNITY REVIEWS LIST -->
+            <div class="lg:col-span-2 space-y-6">
+                {% for rev in reviews %}
+                <article class="bg-white border border-slate-100 p-6 rounded-xl shadow-sm space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <!-- User info & sizing -->
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 rounded-full flex items-center justify-center text-xs">
+                                    {{ rev.user.username|slice:":2"|upper }}
+                                </span>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900">{{ rev.user.username }}</h4>
+                                    <span class="text-[10px] text-slate-400">{{ rev.created_at|date:"d M, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rating Stars -->
+                        <div class="flex items-center text-amber-400">
+                            {% for i in "12345" %}
+                            <span class="text-xs">
+                                {% if rev.rating >= forloop.counter %}
+                                <i class="fa-solid fa-star"></i>
+                                {% else %}
+                                <i class="fa-regular fa-star"></i>
+                                {% endif %}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Size information, if provided -->
+                    {% if rev.size_made %}
+                    <div class="inline-flex items-center bg-slate-50 border border-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded-md">
+                        <i class="fa-solid fa-ruler-combined mr-1.5 text-slate-400"></i> Talla confeccionada: <strong class="text-slate-800 ml-1">{{ rev.size_made }}</strong>
+                    </div>
+                    {% endif %}
+
+                    <!-- Review Text -->
+                    <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                        {{ rev.comment }}
+                    </p>
+
+                    <!-- Review Garment Photo -->
+                    {% if rev.made_garment_photo %}
+                    <div class="relative max-w-sm rounded-lg overflow-hidden border border-slate-100 bg-slate-50 max-h-80 flex items-center justify-center">
+                        <img src="{{ rev.made_garment_photo.url }}" alt="Creación de {{ rev.user.username }}" class="max-h-80 object-cover w-full">
+                    </div>
+                    {% endif %}
+                </article>
+                {% empty %}
+                <!-- Empty state reviews -->
+                <div class="bg-white border border-slate-100 text-center py-16 rounded-xl flex flex-col items-center justify-center text-slate-400">
+                    <span class="bg-slate-50 text-slate-300 p-4 rounded-full mb-3"><i class="fa-regular fa-comments text-2xl"></i></span>
+                    <h4 class="text-sm font-bold text-slate-700">Sé la primera en compartir su creación</h4>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xs">¿Has confeccionado este patrón? Sube fotos y dinos qué tal te pareció.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}

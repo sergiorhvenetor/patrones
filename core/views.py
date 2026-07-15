@@ -1,12 +1,45 @@
+from django import forms
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.models import User
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
 from django.http import FileResponse, Http404, HttpResponseForbidden
 from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Avg, F, Prefetch
 from .models import Pattern, Category, PatternVariant, DigitalDownload, Review, Order
+
+class SignUpForm(UserCreationForm):
+    email = forms.EmailField(required=True, label="Correo Electrónico")
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = UserCreationForm.Meta.fields + ('email',)
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("Este correo electrónico ya está registrado.")
+        return email
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect('patterns:catalog')
+
+    if request.method == 'POST':
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"¡Registro exitoso! Bienvenido a Hilos & Patrones, {user.username}.")
+            return redirect('patterns:catalog')
+    else:
+        form = SignUpForm()
+
+    return render(request, 'registration/signup.html', {'form': form})
 
 class PatternListView(ListView):
     """
